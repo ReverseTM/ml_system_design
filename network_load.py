@@ -34,9 +34,13 @@ try:
             if delay > 0:
                 time.sleep(delay)
             sent = time.perf_counter()
-            response = client.post(url, json=payload)
+            try:
+                response = client.post(url, json=payload)
+                status = response.status_code
+            except httpx.RequestError:
+                status = None
             return {'schedule_lag_ms': (sent-target)*1000, 'latency_ms': (time.perf_counter()-sent)*1000,
-                    'status': response.status_code}
+                    'status': status}
         start = time.perf_counter() + .5
         with ThreadPoolExecutor(max_workers=8) as pool:
             rows = list(pool.map(request, [start + i/20 for i in range(100)]))
